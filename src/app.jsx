@@ -1,4 +1,5 @@
 import { Routes, Route, NavLink } from "react-router-dom";
+import Home from "./components/Home";
 import AddProduct from "./components/AddProduct";
 import UpdateProduct from "./components/UpdateProduct";
 import DeleteProduct from "./components/DeleteProduct";
@@ -15,20 +16,32 @@ function App() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-sky-50 via-white to-sky-100">
       {/* Navbar */}
-      <nav className="bg-white shadow-md py-4 px-6 flex flex-wrap justify-center gap-3 sticky top-0 z-50 border-b border-sky-200">
-        <NavLink to="/" className={linkClasses}>Add</NavLink>
-        <NavLink to="/update" className={linkClasses}>Update</NavLink>
-        <NavLink to="/delete" className={linkClasses}>Delete</NavLink>
-        <NavLink to="/summary" className={linkClasses}>Summary</NavLink>
-        <NavLink to="/top10" className={linkClasses}>Top 10</NavLink>
-        <NavLink to="/rating" className={linkClasses}>Rating</NavLink>
+      <nav className="bg-white shadow-md py-4 px-10 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-50 border-b border-sky-200">
+        <NavLink to="/" className="text-2xl font-bold text-sky-700 mr-6">
+          Fashion Shop
+        </NavLink>
+        <div className="flex items-center gap-2">
+          <NavLink to="/add" className={linkClasses}>
+            Add
+          </NavLink>
+          <NavLink to="/summary" className={linkClasses}>
+            Summary
+          </NavLink>
+          <NavLink to="/top10" className={linkClasses}>
+            Top 10
+          </NavLink>
+          <NavLink to="/rating" className={linkClasses}>
+            Rating
+          </NavLink>
+        </div>
       </nav>
 
       {/* Content */}
       <div className="py-10 px-4 mb-6 sm:px-6 lg:px-8">
         <Routes>
-          <Route path="/" element={<AddProduct />} />
-          <Route path="/update" element={<UpdateProduct />} />
+          <Route path="/" element={<Home />} />
+          <Route path="/add" element={<AddProduct />} />
+          <Route path="/update/:id" element={<UpdateProduct />} />
           <Route path="/delete" element={<DeleteProduct />} />
           <Route path="/summary" element={<SeasonSummary />} />
           <Route path="/top10" element={<Top10 />} />
