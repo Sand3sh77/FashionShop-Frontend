@@ -1,4 +1,4 @@
-import { Routes, Route, Link } from "react-router-dom";
+import { Routes, Route, NavLink } from "react-router-dom";
 import AddProduct from "./components/AddProduct";
 import UpdateProduct from "./components/UpdateProduct";
 import DeleteProduct from "./components/DeleteProduct";
@@ -7,26 +7,40 @@ import Top10 from "./components/Top10";
 import RatingFilter from "./components/RatingFilter";
 
 function App() {
+  const linkClasses = ({ isActive }) =>
+    isActive
+      ? "px-4 py-2 rounded-md bg-sky-600 text-white font-semibold shadow-md transition duration-200"
+      : "px-4 py-2 rounded-md text-sky-700 hover:bg-sky-100 hover:text-sky-800 transition duration-200";
+
   return (
-    <>
-      <nav>
-        <Link to="/">Add</Link> |
-        <Link to="/update">Update</Link> |
-        <Link to="/delete">Delete</Link> |
-        <Link to="/summary">Summary</Link> |
-        <Link to="/top10">Top10</Link> |
-        <Link to="/rating">Rating</Link>
+    <div className="min-h-screen bg-gradient-to-br from-sky-50 via-white to-sky-100">
+      {/* Navbar */}
+      <nav className="bg-white shadow-md py-4 px-6 flex flex-wrap justify-center gap-3 sticky top-0 z-50 border-b border-sky-200">
+        <NavLink to="/" className={linkClasses}>Add</NavLink>
+        <NavLink to="/update" className={linkClasses}>Update</NavLink>
+        <NavLink to="/delete" className={linkClasses}>Delete</NavLink>
+        <NavLink to="/summary" className={linkClasses}>Summary</NavLink>
+        <NavLink to="/top10" className={linkClasses}>Top 10</NavLink>
+        <NavLink to="/rating" className={linkClasses}>Rating</NavLink>
       </nav>
 
-      <Routes>
-        <Route path="/" element={<AddProduct />} />
-        <Route path="/update" element={<UpdateProduct />} />
-        <Route path="/delete" element={<DeleteProduct />} />
-        <Route path="/summary" element={<SeasonSummary />} />
-        <Route path="/top10" element={<Top10 />} />
-        <Route path="/rating" element={<RatingFilter />} />
-      </Routes>
-    </>
+      {/* Content */}
+      <div className="py-10 px-4 mb-6 sm:px-6 lg:px-8">
+        <Routes>
+          <Route path="/" element={<AddProduct />} />
+          <Route path="/update" element={<UpdateProduct />} />
+          <Route path="/delete" element={<DeleteProduct />} />
+          <Route path="/summary" element={<SeasonSummary />} />
+          <Route path="/top10" element={<Top10 />} />
+          <Route path="/rating" element={<RatingFilter />} />
+        </Routes>
+      </div>
+
+      {/* Footer */}
+      <footer className="fixed bottom-0 left-0 right-0 bg-white border-t border-sky-200 mt-20 py-4 text-center text-sky-700 text-sm">
+        © 2025 | Kushal Poudel assignment
+      </footer>
+    </div>
   );
 }
 
