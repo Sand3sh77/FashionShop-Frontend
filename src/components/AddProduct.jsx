@@ -20,16 +20,40 @@ function AddProduct() {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    products.push({ 
-      ...form, 
-      unitsSold: +form.unitsSold, 
+
+    // Extra safety validation (JS-level)
+    if (form.customerRating < 1 || form.customerRating > 5) {
+      alert("Customer Rating must be between 1 and 5");
+      return;
+    }
+
+    if (form.revenue <= 0) {
+      alert("Revenue must be a positive number");
+      return;
+    }
+
+    if (form.stockLevel < 0) {
+      alert("Stock Level cannot be negative");
+      return;
+    }
+
+    if (form.trendScore < 0) {
+      alert("Trend Score cannot be negative");
+      return;
+    }
+
+    products.push({
+      ...form,
+      unitsSold: +form.unitsSold,
       returns: +form.returns,
-      revenue: +form.revenue,
-      customerRating: +form.customerRating,
-      stockLevel: +form.stockLevel,
-      trendScore: +form.trendScore
+      revenue: parseFloat(form.revenue),
+      customerRating: parseInt(form.customerRating),
+      stockLevel: parseFloat(form.stockLevel),
+      trendScore: parseFloat(form.trendScore)
     });
+
     alert("Product added (Mock)");
+
     setForm({
       productCategory: "",
       productName: "",
@@ -45,24 +69,127 @@ function AddProduct() {
 
   return (
     <div className="max-w-xl mx-auto mt-10 p-6 bg-white rounded-lg shadow-md border border-gray-200">
-      <h2 className="text-2xl font-semibold text-gray-800 mb-6 text-center">Add New Product</h2>
+      <h2 className="text-2xl font-semibold text-gray-800 mb-6 text-center">
+        Add New Product
+      </h2>
+
       <form onSubmit={handleSubmit} className="space-y-4">
-        {Object.keys(form).map((key) => (
-          <div key={key} className="flex flex-col">
-            <label className="text-gray-700 font-medium mb-1 capitalize">{key.replace(/([A-Z])/g, ' $1')}</label>
-            <input
-              name={key}
-              value={form[key]}
-              placeholder={key}
-              onChange={handleChange}
-              className="px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent"
-              type={["unitsSold","returns","revenue","customerRating","stockLevel","trendScore"].includes(key) ? "number" : "text"}
-            />
-          </div>
-        ))}
-        <button 
+
+        {/* Product Category */}
+        <input
+          name="productCategory"
+          value={form.productCategory}
+          onChange={handleChange}
+          placeholder="Product Category"
+          className="w-full px-4 py-2 border rounded-md"
+          required
+        />
+
+        {/* Product Name */}
+        <input
+          name="productName"
+          value={form.productName}
+          onChange={handleChange}
+          placeholder="Product Name"
+          className="w-full px-4 py-2 border rounded-md"
+          required
+        />
+
+        {/* Units Sold */}
+        <input
+          name="unitsSold"
+          type="number"
+          value={form.unitsSold}
+          onChange={handleChange}
+          placeholder="Units Sold"
+          className="w-full px-4 py-2 border rounded-md"
+          min="0"
+          required
+        />
+
+        {/* Returns */}
+        <input
+          name="returns"
+          type="number"
+          value={form.returns}
+          onChange={handleChange}
+          placeholder="Returns"
+          className="w-full px-4 py-2 border rounded-md"
+          min="0"
+          required
+        />
+
+        {/* Revenue (positive float only) */}
+        <input
+          name="revenue"
+          type="number"
+          step="0.01"
+          min="0.01"
+          value={form.revenue}
+          onChange={handleChange}
+          placeholder="Revenue"
+          className="w-full px-4 py-2 border rounded-md"
+          required
+        />
+
+        {/* Customer Rating (1–5 only) */}
+        <input
+          name="customerRating"
+          type="number"
+          min="1"
+          max="5"
+          step="1"
+          value={form.customerRating}
+          onChange={handleChange}
+          placeholder="Customer Rating (1-5)"
+          className="w-full px-4 py-2 border rounded-md"
+          required
+        />
+
+        {/* Stock Level (positive float) */}
+        <input
+          name="stockLevel"
+          type="number"
+          step="0.01"
+          min="0"
+          value={form.stockLevel}
+          onChange={handleChange}
+          placeholder="Stock Level"
+          className="w-full px-4 py-2 border rounded-md"
+          required
+        />
+
+        {/* Season (Dropdown) */}
+        <select
+          name="season"
+          value={form.season}
+          onChange={handleChange}
+          className="w-full px-4 py-2 border rounded-md"
+          required
+        >
+          <option value="">Select Season</option>
+          <option value="Winter">Winter</option>
+          <option value="Autumn">Autumn</option>
+          <option value="Summer">Summer</option>
+          <option value="Spring">Spring</option>
+        </select>
+
+        {/* Trend Score (positive float) */}
+        <input
+          name="trendScore"
+          type="number"
+          step="0.01"
+          min="0"
+          value={form.trendScore}
+          onChange={handleChange}
+          placeholder="Trend Score"
+          className="w-full px-4 py-2 border rounded-md"
+          required
+        />
+
+        <button
           type="submit"
-          className="w-full py-2 bg-blue-500 hover:bg-blue-600 text-white font-semibold rounded-md transition duration-200"
+          className="w-full py-2 bg-blue-500 hover:bg-blue-600 text-white font-semibold rounded-md"
         >
           Add Product
         </button>
