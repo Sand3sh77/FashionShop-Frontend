@@ -44,7 +44,7 @@ function AddProduct() {
     try {
       const resp = await axios.post("http://localhost:5000", form);
       console.log("Response:", resp);
-      if (resp.data.status === 200) {
+      if (resp.status === 200) {
         alert("Product added successfully!");
         setForm({
           "Product Category": "",
@@ -121,7 +121,7 @@ function AddProduct() {
           type="number"
           step="0.01"
           min="0.01"
-          value={form.revenue}
+          value={form["Revenue"]}
           onChange={handleChange}
           placeholder="Revenue"
           className="w-full px-4 py-2 border rounded-md"
@@ -134,7 +134,7 @@ function AddProduct() {
           type="number"
           min="1"
           max="5"
-          step="1"
+          step="0.1"
           value={form["Customer Rating"]}
           onChange={handleChange}
           placeholder="Customer Rating (1-5)"

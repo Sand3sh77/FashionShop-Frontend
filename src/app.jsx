@@ -2,7 +2,6 @@ import { Routes, Route, NavLink } from "react-router-dom";
 import Home from "./components/Home";
 import AddProduct from "./components/AddProduct";
 import UpdateProduct from "./components/UpdateProduct";
-import DeleteProduct from "./components/DeleteProduct";
 import SeasonSummary from "./components/SeasonSummary";
 import Top10 from "./components/Top10";
 import RatingFilter from "./components/RatingFilter";
@@ -21,9 +20,6 @@ function App() {
           Fashion Shop
         </NavLink>
         <div className="flex items-center gap-2">
-          <NavLink to="/add" className={linkClasses}>
-            Add
-          </NavLink>
           <NavLink to="/summary" className={linkClasses}>
             Summary
           </NavLink>
@@ -41,8 +37,7 @@ function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/add" element={<AddProduct />} />
-          <Route path="/update/:id" element={<UpdateProduct />} />
-          <Route path="/delete" element={<DeleteProduct />} />
+          <Route path="/update/:name" element={<UpdateProduct />} />
           <Route path="/summary" element={<SeasonSummary />} />
           <Route path="/top10" element={<Top10 />} />
           <Route path="/rating" element={<RatingFilter />} />

@@ -1,29 +1,41 @@
 import React, { useState } from "react";
-import products from "../data/mockData";
+import axios from "axios";
 
 const SEASONS = ["Winter", "Autumn", "Summer", "Spring"];
 
 function SeasonSummary() {
   const [season, setSeason] = useState("");
   const [result, setResult] = useState(null);
+  const [loading, setLoading] = useState(false);
 
-  const calculate = () => {
+  const calculate = async () => {
     if (!season) {
       alert("Please select a season");
       return;
     }
 
-    const filtered = products.filter(
-      p => p.season.toLowerCase() === season.toLowerCase()
-    );
+    setLoading(true);
+    try {
+      const res = await axios.get(
+        `http://localhost:5000/seasonSummary/${encodeURIComponent(season)}`
+      );
 
-    const summary = {
-      units: filtered.reduce((a, b) => a + b.unitsSold, 0),
-      returns: filtered.reduce((a, b) => a + b.returns, 0),
-      revenue: filtered.reduce((a, b) => a + b.revenue, 0),
-    };
-
-    setResult(summary);
+      if (res.data && res.data.length > 0) {
+        const data = res.data[0];
+        setResult({
+          units: data.totalUnitsSold,
+          returns: data.totalReturns,
+          revenue: data.totalRevenue
+        });
+      } else {
+        setResult({ units: 0, returns: 0, revenue: 0 });
+      }
+    } catch (err) {
+      console.error("Failed to fetch season summary:", err);
+      alert("Failed to fetch season summary");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -33,32 +45,31 @@ function SeasonSummary() {
       </h2>
 
       <div className="space-y-4">
-        {/* Season Select */}
         <div className="flex flex-col">
-          <label className="text-gray-700 font-medium mb-1">
-            Select Season
-          </label>
+          <label className="text-gray-700 font-medium mb-1">Select Season</label>
           <select
             value={season}
-            onChange={e => setSeason(e.target.value)}
+            onChange={(e) => setSeason(e.target.value)}
             className="px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-sky-400"
           >
             <option value="">-- Choose Season --</option>
-            {SEASONS.map(s => (
-              <option key={s} value={s}>{s}</option>
+            {SEASONS.map((s) => (
+              <option key={s} value={s}>
+                {s}
+              </option>
             ))}
           </select>
         </div>
 
-        {/* Calculate Button */}
         <button
           onClick={calculate}
-          className="w-full py-2 bg-sky-500 hover:bg-sky-600 text-white font-semibold rounded-md shadow-md transition duration-200"
+          disabled={loading}
+          className={`w-full py-2 text-white font-semibold rounded-md shadow-md transition duration-200 hover:cursor-pointer ${loading ? "bg-sky-300 cursor-not-allowed" : "bg-sky-500 hover:bg-sky-600"
+            }`}
         >
-          Calculate Summary
+          {loading ? "Calculating..." : "Calculate Summary"}
         </button>
 
-        {/* Result */}
         {result && (
           <div className="mt-6 p-4 bg-sky-50 border border-sky-200 rounded-lg shadow-sm space-y-2">
             <p className="text-sky-800">
