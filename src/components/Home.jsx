@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import axios from "axios";
 import { Pagination } from "@mantine/core";
+import { API_URL } from "../config";
 
 function Home() {
   const navigate = useNavigate();
@@ -25,12 +26,11 @@ function Home() {
     "Trend Score",
   ];
 
-  // Fetch paginated products from backend
   const fetchProducts = async (page = 1) => {
     setLoading(true);
     try {
       const res = await axios.get(
-        `http://192.168.1.64:5000?page=${page}&limit=${itemsPerPage}`
+        `${API_URL}/?page=${page}&limit=${itemsPerPage}`
       );
 
       setProducts(res.data.data);
@@ -55,7 +55,7 @@ function Home() {
   const handleDelete = async (name) => {
     if (window.confirm("Are you sure you want to delete this product?")) {
       try {
-        await axios.delete(`http://192.168.1.64:5000/${name}`);
+        await axios.delete(`${API_URL}/${name}`);
         fetchProducts(currentPage);
         alert("Product deleted");
       } catch (err) {

@@ -1,5 +1,6 @@
 import axios from "axios";
 import React, { useState } from "react";
+import { API_URL } from "../config";
 
 function AddProduct() {
   const [form, setForm] = useState({
@@ -21,7 +22,7 @@ function AddProduct() {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (form["CustomerRating"] < 1 || form.customerRating > 5) {
+    if (form["CustomerRating"] < 1 || form["Customer Rating"] > 5) {
       alert("Customer Rating must be between 1 and 5");
       return;
     }
@@ -42,7 +43,7 @@ function AddProduct() {
     }
 
     try {
-      const resp = await axios.post("http://localhost:5000", form);
+      const resp = await axios.post(API_URL, form);
       console.log("Response:", resp);
       if (resp.status === 200) {
         alert("Product added successfully!");
@@ -71,7 +72,6 @@ function AddProduct() {
       </h2>
 
       <form onSubmit={handleSubmit} className="space-y-4">
-        {/* Product Category */}
         <input
           name="Product Category"
           value={form["Product Category"]}
@@ -81,7 +81,6 @@ function AddProduct() {
           required
         />
 
-        {/* Product Name */}
         <input
           name="Product Name"
           value={form["Product Name"]}
@@ -91,7 +90,6 @@ function AddProduct() {
           required
         />
 
-        {/* Units Sold */}
         <input
           name="Units Sold"
           type="number"
@@ -103,7 +101,6 @@ function AddProduct() {
           required
         />
 
-        {/* Returns */}
         <input
           name="Returns"
           type="number"
@@ -115,7 +112,6 @@ function AddProduct() {
           required
         />
 
-        {/* Revenue (positive float only) */}
         <input
           name="Revenue"
           type="number"
@@ -128,7 +124,6 @@ function AddProduct() {
           required
         />
 
-        {/* Customer Rating (1–5 only) */}
         <input
           name="Customer Rating"
           type="number"
@@ -142,7 +137,6 @@ function AddProduct() {
           required
         />
 
-        {/* Stock Level (positive float) */}
         <input
           name="Stock Level"
           type="number"
@@ -155,7 +149,6 @@ function AddProduct() {
           required
         />
 
-        {/* Season (Dropdown) */}
         <select
           name="Season"
           value={form["Season"]}
@@ -170,7 +163,6 @@ function AddProduct() {
           <option value="Spring">Spring</option>
         </select>
 
-        {/* Trend Score (positive float) */}
         <input
           name="Trend Score"
           type="number"

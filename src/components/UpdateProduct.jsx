@@ -1,6 +1,7 @@
 import axios from "axios";
 import React, { useEffect, useState } from "react";
-import { useParams, useSearchParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
+import { API_URL } from "../config";
 
 function UpdateProduct() {
   const { name: productName } = useParams();
@@ -27,7 +28,7 @@ function UpdateProduct() {
     const fetchProduct = async () => {
       try {
         const res = await axios.get(
-          `http://localhost:5000/${encodeURIComponent(productName)}`
+          `${API_URL}/${encodeURIComponent(productName)}`
         );
         if (res.data) {
           setForm(res.data);
@@ -64,7 +65,7 @@ function UpdateProduct() {
 
     try {
       const resp = await axios.put(
-        `http://localhost:5000/${encodeURIComponent(productName)}`,
+        `${API_URL}/${encodeURIComponent(productName)}`,
         form
       );
       if (resp.status === 200) {

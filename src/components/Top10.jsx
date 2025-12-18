@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import axios from "axios";
+import { API_URL } from "../config";
 
 const SEASONS = ["Winter", "Autumn", "Summer", "Spring"];
 
@@ -23,7 +24,7 @@ function Top10() {
     setLoading(true);
     try {
       const res = await axios.get(
-        `http://localhost:5000/top?season=${encodeURIComponent(season)}&unitsSold=${min}`
+        `${API_URL}/top?season=${encodeURIComponent(season)}&unitsSold=${min}`
       );
 
       if (res.data && res.data.length > 0) {
@@ -54,7 +55,7 @@ function Top10() {
             onChange={(e) => setSeason(e.target.value)}
             className="px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-sky-400"
           >
-            <option value="">-- Choose Season --</option>
+            <option value="">Choose Season</option>
             {SEASONS.map((s) => (
               <option key={s} value={s}>
                 {s}

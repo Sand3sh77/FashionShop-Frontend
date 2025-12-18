@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { Pagination } from "@mantine/core";
+import { API_URL } from "../config";
 
 const SEASONS = ["Winter", "Autumn", "Summer", "Spring"];
 
@@ -39,7 +40,7 @@ function RatingFilter() {
     setLoading(true);
     try {
       const res = await axios.get(
-        `http://localhost:5000/filter?season=${encodeURIComponent(
+        `${API_URL}/filter?season=${encodeURIComponent(
           season
         )}&minRating=${minRating}&page=${page}&limit=${itemsPerPage}`
       );
@@ -75,7 +76,7 @@ function RatingFilter() {
             onChange={(e) => setSeason(e.target.value)}
             className="px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-sky-400"
           >
-            <option value="">-- Choose Season --</option>
+            <option value="">Choose Season</option>
             {SEASONS.map((s) => (
               <option key={s} value={s}>
                 {s}
