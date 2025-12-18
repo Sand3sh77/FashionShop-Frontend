@@ -1,102 +1,164 @@
-import React, { useState } from "react";
-import products from "../data/mockData";
+import React, { useEffect, useState } from "react";
+import axios from "axios";
+import { Pagination } from "@mantine/core";
+import { API_URL } from "../config";
 
 const SEASONS = ["Winter", "Autumn", "Summer", "Spring"];
 
 function RatingFilter() {
   const [season, setSeason] = useState("");
-  const [rating, setRating] = useState("");
-  const [data, setData] = useState([]);
+  const [minRating, setMinRating] = useState("");
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(false);
 
-  const filter = () => {
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const itemsPerPage = 10;
+
+  const headers = [
+    "Product Category",
+    "Product Name",
+    "Units Sold",
+    "Returns",
+    "Revenue",
+    "Customer Rating",
+    "Stock Level",
+    "Season",
+    "Trend Score",
+  ];
+
+  const fetchProducts = async (page = 1) => {
     if (!season) {
       alert("Please select a season");
       return;
     }
-
-    if (rating < 1 || rating > 5) {
-      alert("Customer rating must be between 1 and 5");
+    if (!minRating || minRating < 1 || minRating > 5) {
+      alert("Minimum rating must be between 1 and 5");
       return;
     }
 
-    const res = products.filter(
-      p =>
-        p.season.toLowerCase() === season.toLowerCase() &&
-        p.customerRating >= Number(rating)
-    );
+    setLoading(true);
+    try {
+      const res = await axios.get(
+        `${API_URL}/filter?season=${encodeURIComponent(
+          season
+        )}&minRating=${minRating}&page=${page}&limit=${itemsPerPage}`
+      );
 
-    setData(res);
+      setProducts(res.data.data);
+      setCurrentPage(res.data.meta.currentPage);
+      setTotalPages(res.data.meta.totalPages);
+    } catch (err) {
+      console.error(err);
+      alert("Failed to fetch products");
+    } finally {
+      setLoading(false);
+    }
   };
 
+  const handleChange = (page) => {
+    setCurrentPage(page);
+    fetchProducts(page);
+  }
+
   return (
-    <div className="max-w-xl mx-auto mt-10 p-6 bg-white rounded-xl shadow-lg border border-sky-200">
+    <div className="max-w-7xl mx-auto mt-10 p-6 bg-white rounded-xl shadow-lg border border-sky-200">
       <h2 className="text-3xl font-bold text-sky-700 mb-6 text-center">
         Rating Filter
       </h2>
 
-      <div className="space-y-5">
-        {/* Season Select */}
-        <div className="flex flex-col">
-          <label className="text-gray-700 font-medium mb-2">
-            Select Season
-          </label>
+      <div className="flex flex-col md:flex-row gap-4 mb-6">
+        {/* Season */}
+        <div className="flex-1 flex flex-col">
+          <label className="text-gray-700 font-medium mb-1">Select Season</label>
           <select
             value={season}
-            onChange={e => setSeason(e.target.value)}
-            className="px-5 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-400"
+            onChange={(e) => setSeason(e.target.value)}
+            className="px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-sky-400"
           >
-            <option value="">-- Choose Season --</option>
-            {SEASONS.map(s => (
-              <option key={s} value={s}>{s}</option>
+            <option value="">Choose Season</option>
+            {SEASONS.map((s) => (
+              <option key={s} value={s}>
+                {s}
+              </option>
             ))}
           </select>
         </div>
 
-        {/* Rating */}
-        <div className="flex flex-col">
-          <label className="text-gray-700 font-medium mb-2">
-            Minimum Customer Rating (1–5)
-          </label>
+        {/* Minimum Rating */}
+        <div className="flex-1 flex flex-col">
+          <label className="text-gray-700 font-medium mb-1">Minimum Rating (1–5)</label>
           <input
             type="number"
-            value={rating}
             min="1"
             max="5"
-            step="1"
-            placeholder="Enter rating (1 to 5)"
-            onChange={e => setRating(e.target.value)}
-            className="px-5 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-400"
+            step="0.1"
+            value={minRating}
+            onChange={(e) => setMinRating(e.target.value)}
+            placeholder="Enter minimum rating"
+            className="px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-sky-400"
           />
         </div>
 
-        {/* Button */}
-        <button
-          onClick={filter}
-          className="w-full py-3 bg-sky-500 hover:bg-sky-600 text-white font-bold rounded-lg shadow-md hover:shadow-lg transition-all duration-300"
-        >
-          Apply Filter
-        </button>
+        <div className="flex items-end">
+          <button
+            onClick={() => fetchProducts(1)}
+            className="px-6 py-2 bg-sky-500 hover:bg-sky-600 text-white font-semibold rounded-md shadow-md transition duration-200"
+          >
+            Fetch Products
+          </button>
+        </div>
       </div>
 
-      {/* Result */}
-      {data.length > 0 && (
-        <div className="mt-6 space-y-3 max-h-96 overflow-y-auto">
-          {data.map((p, i) => (
-            <div
-              key={i}
-              className="p-4 border border-sky-200 rounded-lg bg-sky-50 flex justify-between font-medium text-sky-800"
-            >
-              <span>{p.productName}</span>
-              <span>⭐ {p.customerRating}</span>
-            </div>
-          ))}
+      {loading ? (
+        <p className="text-center text-gray-700 mt-10">Loading...</p>
+      ) : products.length > 0 ? (
+        <div className="overflow-x-auto">
+          <table className="min-w-full border border-sky-200 divide-y divide-sky-200">
+            <thead className="bg-sky-100">
+              <tr>
+                <th className="px-4 py-2">S/N</th>
+                {headers.map((h) => (
+                  <th key={h} className="px-4 py-2 capitalize">
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody className="bg-white divide-y divide-sky-200">
+              {products.map((p, idx) => (
+                <tr key={idx} className="hover:bg-sky-50">
+                  <td className="px-4 py-2">
+                    {(currentPage - 1) * itemsPerPage + idx + 1}
+                  </td>
+                  {headers.map((key) => (
+                    <td key={key} className="px-4 py-2">
+                      {p[key]}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
+      ) : (
+        <p className="text-center text-gray-500 mt-6">
+          No products match the criteria.
+        </p>
       )}
 
-      {data.length === 0 && season && (
-        <p className="mt-6 text-center text-gray-500">
-          No products match this rating criteria.
-        </p>
+      {/* Pagination */}
+      {totalPages > 1 && (
+        <div className="flex justify-center mt-6">
+          <Pagination
+            value={currentPage}
+            onChange={handleChange}
+            total={totalPages}
+            siblings={1}
+            boundaries={2}
+            size="md"
+          />
+        </div>
       )}
     </div>
   );

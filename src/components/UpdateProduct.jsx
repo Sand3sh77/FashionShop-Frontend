@@ -1,105 +1,111 @@
-import React, { useState } from "react";
-import products from "../data/mockData";
+import axios from "axios";
+import React, { useEffect, useState } from "react";
+import { useParams } from "react-router-dom";
+import { API_URL } from "../config";
 
 function UpdateProduct() {
+  const { name: productName } = useParams();
+
   const [form, setForm] = useState({
-    productCategory: "",
-    productName: "",
-    unitsSold: "",
-    returns: "",
-    revenue: "",
-    customerRating: "",
-    stockLevel: "",
-    season: "",
-    trendScore: ""
+    "Product Category": "",
+    "Product Name": "",
+    "Units Sold": "",
+    "Returns": "",
+    "Revenue": "",
+    "Customer Rating": "",
+    "Stock Level": "",
+    "Season": "",
+    "Trend Score": ""
   });
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = (e) => {
+  useEffect(() => {
+    if (!productName) return;
+
+    const fetchProduct = async () => {
+      try {
+        const res = await axios.get(
+          `${API_URL}/${encodeURIComponent(productName)}`
+        );
+        if (res.data) {
+          setForm(res.data);
+        }
+      } catch (error) {
+        console.error("Failed to fetch product:", error);
+        alert("Failed to fetch product data");
+      }
+    };
+
+    fetchProduct();
+  }, [productName]);
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
-    // Extra safety validation (JS-level)
-    if (form.customerRating < 1 || form.customerRating > 5) {
+    // Validation
+    if (form["Customer Rating"] < 1 || form["Customer Rating"] > 5) {
       alert("Customer Rating must be between 1 and 5");
       return;
     }
-
-    if (form.revenue <= 0) {
+    if (form["Revenue"] <= 0) {
       alert("Revenue must be a positive number");
       return;
     }
-
-    if (form.stockLevel < 0) {
+    if (form["Stock Level"] < 0) {
       alert("Stock Level cannot be negative");
       return;
     }
-
-    if (form.trendScore < 0) {
+    if (form["Trend Score"] < 0) {
       alert("Trend Score cannot be negative");
       return;
     }
 
-    products.push({
-      ...form,
-      unitsSold: +form.unitsSold,
-      returns: +form.returns,
-      revenue: parseFloat(form.revenue),
-      customerRating: parseInt(form.customerRating),
-      stockLevel: parseFloat(form.stockLevel),
-      trendScore: parseFloat(form.trendScore)
-    });
-
-    alert("Product Updated  (Mock)");
-
-    setForm({
-      productCategory: "",
-      productName: "",
-      unitsSold: "",
-      returns: "",
-      revenue: "",
-      customerRating: "",
-      stockLevel: "",
-      season: "",
-      trendScore: ""
-    });
+    try {
+      const resp = await axios.put(
+        `${API_URL}/${encodeURIComponent(productName)}`,
+        form
+      );
+      if (resp.status === 200) {
+        alert("Product updated successfully!");
+      }
+    } catch (error) {
+      console.error("Error:", error);
+      alert("Failed to update product");
+    }
   };
 
   return (
     <div className="max-w-xl mx-auto mt-10 p-6 bg-white rounded-lg shadow-md border border-gray-200">
       <h2 className="text-2xl font-semibold text-gray-800 mb-6 text-center">
-        Update Product 
+        Update Product
       </h2>
 
       <form onSubmit={handleSubmit} className="space-y-4">
-
-        {/* Product Category */}
         <input
-          name="productCategory"
-          value={form.productCategory}
+          name="Product Category"
+          value={form["Product Category"]}
           onChange={handleChange}
           placeholder="Product Category"
           className="w-full px-4 py-2 border rounded-md"
           required
         />
 
-        {/* Product Name */}
         <input
-          name="productName"
-          value={form.productName}
+          name="Product Name"
+          value={form["Product Name"]}
           onChange={handleChange}
           placeholder="Product Name"
           className="w-full px-4 py-2 border rounded-md"
           required
         />
 
-        {/* Units Sold */}
         <input
-          name="unitsSold"
+          name="Units Sold"
           type="number"
-          value={form.unitsSold}
+          value={form["Units Sold"]}
           onChange={handleChange}
           placeholder="Units Sold"
           className="w-full px-4 py-2 border rounded-md"
@@ -107,11 +113,10 @@ function UpdateProduct() {
           required
         />
 
-        {/* Returns */}
         <input
-          name="returns"
+          name="Returns"
           type="number"
-          value={form.returns}
+          value={form["Returns"]}
           onChange={handleChange}
           placeholder="Returns"
           className="w-full px-4 py-2 border rounded-md"
@@ -119,50 +124,46 @@ function UpdateProduct() {
           required
         />
 
-        {/* Revenue (positive float only) */}
         <input
-          name="revenue"
+          name="Revenue"
           type="number"
           step="0.01"
           min="0.01"
-          value={form.revenue}
+          value={form["Revenue"]}
           onChange={handleChange}
           placeholder="Revenue"
           className="w-full px-4 py-2 border rounded-md"
           required
         />
 
-        {/* Customer Rating (1–5 only) */}
         <input
-          name="customerRating"
+          name="Customer Rating"
           type="number"
           min="1"
           max="5"
-          step="1"
-          value={form.customerRating}
+          step="0.1"
+          value={form["Customer Rating"]}
           onChange={handleChange}
           placeholder="Customer Rating (1-5)"
           className="w-full px-4 py-2 border rounded-md"
           required
         />
 
-        {/* Stock Level (positive float) */}
         <input
-          name="stockLevel"
+          name="Stock Level"
           type="number"
           step="0.01"
           min="0"
-          value={form.stockLevel}
+          value={form["Stock Level"]}
           onChange={handleChange}
           placeholder="Stock Level"
           className="w-full px-4 py-2 border rounded-md"
           required
         />
 
-        {/* Season (Dropdown) */}
         <select
-          name="season"
-          value={form.season}
+          name="Season"
+          value={form["Season"]}
           onChange={handleChange}
           className="w-full px-4 py-2 border rounded-md"
           required
@@ -174,13 +175,12 @@ function UpdateProduct() {
           <option value="Spring">Spring</option>
         </select>
 
-        {/* Trend Score (positive float) */}
         <input
-          name="trendScore"
+          name="Trend Score"
           type="number"
           step="0.01"
           min="0"
-          value={form.trendScore}
+          value={form["Trend Score"]}
           onChange={handleChange}
           placeholder="Trend Score"
           className="w-full px-4 py-2 border rounded-md"
