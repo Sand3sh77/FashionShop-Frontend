@@ -13,7 +13,7 @@ function App() {
       : "px-4 py-2 rounded-md text-sky-700 hover:bg-sky-100 hover:text-sky-800 transition duration-200";
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-sky-50 via-white to-sky-100">
+    <div className="min-h-screen bg-linear-to-br from-sky-50 via-white to-sky-100">
       {/* Navbar */}
       <nav className="bg-white shadow-md py-4 px-10 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-50 border-b border-sky-200">
         <NavLink to="/" className="text-2xl font-bold text-sky-700 mr-6">
@@ -46,7 +46,7 @@ function App() {
 
       {/* Footer */}
       <footer className="fixed bottom-0 left-0 right-0 bg-white border-t border-sky-200 mt-20 py-4 text-center text-sky-700 text-sm">
-        © 2025 | Kushal Poudel assignment
+        © 2025 | Fashion Shop Project
       </footer>
     </div>
   );

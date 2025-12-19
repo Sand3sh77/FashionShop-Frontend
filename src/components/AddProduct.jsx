@@ -44,7 +44,6 @@ function AddProduct() {
 
     try {
       const resp = await axios.post(API_URL, form);
-      console.log("Response:", resp);
       if (resp.status === 200) {
         alert("Product added successfully!");
         setForm({
