@@ -30,7 +30,7 @@ function Home() {
     setLoading(true);
     try {
       const res = await axios.get(
-        `${API_URL}/?page=${page}&limit=${itemsPerPage}`
+        `${API_URL}?page=${page}&limit=${itemsPerPage}`
       );
 
       setProducts(res.data.data);
